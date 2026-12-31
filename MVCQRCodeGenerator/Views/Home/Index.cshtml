@@ -1,0 +1,618 @@
+﻿
+@model MVCQRCodeGenerator.Models.QRCodeModel
+
+@{
+    ViewBag.Title = "QR Creator";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>QR Creator Studio</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <!-- Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Outfit', sans-serif;
+            background: #090d19;
+            color: white;
+        }
+
+        /* Background */
+
+        .ambient {
+            position: fixed;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            filter: blur(130px);
+            opacity: .23;
+            pointer-events: none;
+        }
+
+            .ambient.one {
+                background: #8b5cf6;
+                top: -200px;
+                left: -150px;
+            }
+
+            .ambient.two {
+                background: #06b6d4;
+                bottom: -220px;
+                right: -150px;
+            }
+
+        /* Navigation */
+
+        .topbar {
+            padding: 22px 0;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            background: rgba(9,13,25,.75);
+            backdrop-filter: blur(15px);
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand-icon {
+            color: #a78bfa;
+            margin-right: 9px;
+        }
+
+        .brand span {
+            color: #a78bfa;
+        }
+
+        .live {
+            color: #5eead4;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .live-dot {
+            display: inline-block;
+            height: 8px;
+            width: 8px;
+            background: #5eead4;
+            border-radius: 50%;
+            margin-right: 7px;
+            box-shadow: 0 0 12px #5eead4;
+        }
+
+        /* Main */
+
+        .main-area {
+            min-height: calc(100vh - 130px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 65px 15px;
+            position: relative;
+        }
+
+        .main-wrapper {
+            max-width: 1100px;
+            width: 100%;
+            animation: entrance .8s ease;
+        }
+
+        @@keyframes entrance {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .eyebrow {
+            color: #a78bfa;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 3px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .main-heading {
+            text-align: center;
+            font-size: clamp(35px,5vw,55px);
+            font-weight: 800;
+            letter-spacing: -2px;
+            margin-bottom: 12px;
+        }
+
+            .main-heading span {
+                background: linear-gradient(90deg,#a78bfa,#5eead4);
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+            }
+
+        .subtitle {
+            text-align: center;
+            color: #9ba4b8;
+            font-size: 15px;
+            margin-bottom: 45px;
+        }
+
+        /* Main Card */
+
+        .studio-card {
+            background: #ffffff;
+            color: #182033;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 30px 100px rgba(0,0,0,.4);
+        }
+
+        .form-panel {
+            padding: 45px 40px;
+        }
+
+        .preview-panel {
+            height: 100%;
+            min-height: 440px;
+            padding: 40px 30px;
+            background: #f2f3fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .panel-heading {
+            font-size: 23px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .panel-description {
+            color: #8490a3;
+            font-size: 13px;
+            margin-bottom: 35px;
+        }
+
+        .step-label {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #7655e8;
+            background: #f0ebff;
+            padding: 7px 12px;
+            border-radius: 5px;
+            margin-bottom: 16px;
+        }
+
+        /* Input */
+
+        .form-label {
+            color: #303a50;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 11px;
+        }
+
+        .input-group-custom {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+            .input-group-custom input {
+                width: 100%;
+                height: 60px;
+                padding: 0 18px;
+                background: #ffffff !important;
+                color: #172033 !important;
+                -webkit-text-fill-color: #172033;
+                caret-color: #7655e8;
+                border: 1.5px solid #dce1eb;
+                border-radius: 11px;
+                outline: none;
+                font-family: 'Outfit', sans-serif;
+                font-size: 15px;
+                transition: .3s;
+            }
+
+                .input-group-custom input::placeholder {
+                    color: #a1aaba !important;
+                    -webkit-text-fill-color: #a1aaba;
+                }
+
+                .input-group-custom input:focus {
+                    border-color: #7655e8;
+                    box-shadow: 0 0 0 4px rgba(118,85,232,.12);
+                }
+
+        .input-help {
+            font-size: 11px;
+            color: #909bad;
+            margin-top: 9px;
+        }
+
+        /* Button */
+
+        .create-btn {
+            width: 100%;
+            height: 58px;
+            border: none;
+            border-radius: 11px;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            background: linear-gradient(100deg,#7655e8,#5941cf);
+            box-shadow: 0 10px 25px rgba(118,85,232,.25);
+            transition: .3s;
+        }
+
+            .create-btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 15px 30px rgba(118,85,232,.35);
+                background: linear-gradient(100deg,#6442d5,#4931ba);
+            }
+
+            .create-btn:active {
+                transform: scale(.98);
+            }
+
+        .secure-note {
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #8791a4;
+            font-size: 12px;
+        }
+
+            .secure-note i {
+                color: #16a085;
+            }
+
+        /* Preview */
+
+        .preview-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #202b41;
+            margin-bottom: 8px;
+        }
+
+        .preview-description {
+            font-size: 12px;
+            color: #8a95a8;
+            margin-bottom: 28px;
+        }
+
+        .qr-placeholder {
+            width: 235px;
+            height: 235px;
+            background: #ffffff;
+            border: 1px solid #e3e7ef;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(31,42,68,.08);
+            overflow: hidden;
+        }
+
+            .qr-placeholder .placeholder-icon {
+                font-size: 85px;
+                color: #d5d9e4;
+            }
+
+        .scan-line {
+            position: absolute;
+            width: 85%;
+            height: 2px;
+            background: #7655e8;
+            box-shadow: 0 0 12px #7655e8;
+            top: 15%;
+            animation: scan 3s infinite ease-in-out;
+        }
+
+        @@keyframes scan {
+            0%, 100% {
+                top: 15%;
+                opacity: .2;
+            }
+
+            50% {
+                top: 85%;
+                opacity: 1;
+            }
+        }
+
+        .qr-placeholder img {
+            width: 205px;
+            height: 205px;
+            object-fit: contain;
+            position: relative;
+            z-index: 1;
+        }
+
+        .qr-ready {
+            background: white;
+            padding: 12px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(31,42,68,.08);
+        }
+
+            .qr-ready img {
+                width: 205px;
+                height: 205px;
+                object-fit: contain;
+                display: block;
+            }
+
+        .preview-caption {
+            margin-top: 23px;
+            font-size: 12px;
+            color: #8b96a8;
+        }
+
+        .download-btn {
+            margin-top: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: #172033;
+            color: white;
+            text-decoration: none;
+            padding: 12px 22px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .3s;
+        }
+
+            .download-btn:hover {
+                background: #7655e8;
+                color: white;
+                transform: translateY(-2px);
+            }
+
+        /* Footer */
+
+        .footer {
+            text-align: center;
+            color: #727e95;
+            font-size: 11px;
+            padding: 20px;
+        }
+
+        /* Responsive */
+
+        @@media(max-width:767px) {
+            .form-panel {
+                padding: 35px 25px;
+            }
+
+            .preview-panel {
+                min-height: 380px;
+                padding: 35px 20px;
+            }
+
+            .subtitle {
+                margin-bottom: 30px;
+            }
+
+            .main-area {
+                padding: 45px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ambient one"></div>
+    <div class="ambient two"></div>
+
+    <!-- Navigation -->
+
+    <nav class="topbar">
+        <div class="container d-flex justify-content-between align-items-center">
+
+            <div class="brand">
+                <i class="bi bi-qr-code brand-icon"></i>
+                QR<span>Creator</span>
+            </div>
+
+            <div class="live">
+                <span class="live-dot"></span>
+                ONLINE
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Main -->
+
+    <main class="main-area">
+
+        <div class="main-wrapper">
+
+            <div class="eyebrow">
+                YOUR PERSONAL QR STUDIO
+            </div>
+
+            <h1 class="main-heading">
+                Create. Scan. <span>Connect.</span>
+            </h1>
+
+            <p class="subtitle">
+                Generate beautiful QR codes from any link or text in seconds.
+            </p>
+
+            <div class="studio-card">
+
+                <div class="row g-0">
+
+                    <!-- Form Section -->
+
+                    <div class="col-md-6">
+
+                        <div class="form-panel">
+
+                            <span class="step-label">
+                                STEP 01 — INPUT
+                            </span>
+
+                            <h2 class="panel-heading">
+                                Generate your QR
+                            </h2>
+
+                            <p class="panel-description">
+                                Enter the content you want to convert.
+                            </p>
+
+                            @using (Html.BeginForm())
+                            {
+                                @Html.LabelFor(model => model.QrCodeText,
+                                         "Website URL or Text",
+                                         new { @class = "form-label" })
+
+                                <div class="input-group-custom">
+
+                                    @Html.TextBoxFor(model => model.QrCodeText,
+                                             new
+                                             {
+                                                 placeholder = "https://example.com",
+                                                 autocomplete = "off",
+                                                 required = "required",
+                                                 spellcheck = "false"
+                                             })
+
+                                    <div class="input-help">
+                                        Paste your website link or type any text.
+                                    </div>
+
+                                </div>
+
+                                <button type="submit" class="create-btn">
+                                    <i class="bi bi-magic me-2"></i>
+                                    Generate QR Code
+                                    <i class="bi bi-arrow-right ms-2"></i>
+                                </button>
+                            }
+
+                            <div class="secure-note">
+                                <i class="bi bi-shield-check"></i>
+                                Simple, fast and easy to use.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Preview Section -->
+
+                    <div class="col-md-6">
+
+                        <div class="preview-panel">
+
+                            <span class="step-label">
+                                STEP 02 — PREVIEW
+                            </span>
+
+                            <h3 class="preview-title">
+                                Your QR Preview
+                            </h3>
+
+                            <p class="preview-description">
+                                Your generated QR code appears here.
+                            </p>
+
+                            @if (!string.IsNullOrEmpty(Model.QrImageUrl))
+                            {
+                                <div class="qr-ready">
+                                    <img src="@Model.QrImageUrl"
+                                         alt="Generated QR Code" />
+                                </div>
+
+                                <a href="@Model.QrImageUrl"
+                                   download="MyQRCode.png"
+                                   class="download-btn">
+                                    <i class="bi bi-download"></i>
+                                    Download QR Code
+                                </a>
+                            }
+                            else
+                            {
+                                <div class="qr-placeholder">
+                                    <i class="bi bi-qr-code placeholder-icon"></i>
+                                    <div class="scan-line"></div>
+                                </div>
+
+                                <p class="preview-caption">
+                                    Waiting for your content...
+                                </p>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        © 2026 QR Creator Studio. Designed for simplicity.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.querySelector(".create-btn").addEventListener("click", function (e) {
+            var input = document.querySelector(".input-group-custom input");
+
+            if (!input.value.trim()) {
+                e.preventDefault();
+                input.focus();
+                return;
+            }
+
+            this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
+        });
+    </script>
+
+</body>
+</html>
